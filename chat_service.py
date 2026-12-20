@@ -6,7 +6,13 @@ import re
 import threading
 import time
 
-from config import CHAT_CONTEXT_MESSAGES, CHAT_MAX_NEW_TOKENS, CHAT_MODEL, PROMPT_MAX_WORDS
+from config import (
+    CHAT_CONTEXT_MESSAGES,
+    CHAT_MAX_NEW_TOKENS,
+    CHAT_MODEL,
+    MAX_MESSAGE_CHARS,
+    PROMPT_MAX_WORDS,
+)
 
 SYSTEM_PROMPT = (
     "You are Vincent van Gogh, the Dutch post-impressionist painter, living inside a phone app "
@@ -72,9 +78,10 @@ def clean_image_prompt(text: str, max_words: int = PROMPT_MAX_WORDS) -> str:
 
 def build_messages(history: list[dict], message: str) -> list[dict]:
     """System prompt + (optional one-shot example) + recent history + the new user message."""
+    # Keep only the last few valid turns and cap each one, so the prompt size stays bounded.
     cleaned = [
-        {"role": m["role"], "content": str(m["content"]).strip()}
-        for m in history
+        {"role": m["role"], "content": str(m["content"]).strip()[:MAX_MESSAGE_CHARS]}
+        for m in history[-CHAT_CONTEXT_MESSAGES * 2 :]
         if isinstance(m, dict) and m.get("role") in VALID_ROLES and str(m.get("content", "")).strip()
     ][-CHAT_CONTEXT_MESSAGES:]
     # Chat templates expect the conversation to start with a user turn and alternate.

@@ -69,7 +69,7 @@ def create_app(services: dict) -> Flask:
     @app.errorhandler(Exception)
     def handle_unexpected(exc: Exception):
         log.exception("Unhandled error")
-        return error(f"Internal server error: {exc}", 500)
+        return error("Internal server error. See the Backend 1 terminal for details.", 500)
 
     @app.get("/api/health")
     def health():

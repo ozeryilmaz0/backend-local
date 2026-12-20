@@ -81,6 +81,13 @@ def test_clean_image_prompt_limits_to_20_words():
     assert len(clean_image_prompt(raw).split()) <= 20
 
 
+def test_build_messages_caps_history_size():
+    history = [{"role": "user", "content": "x" * 50_000}, {"role": "assistant", "content": "ok"}] * 500
+    msgs = build_messages(history, "Hi")
+    assert len(msgs) <= 8
+    assert all(len(m["content"]) <= 1000 for m in msgs)
+
+
 def test_build_messages_adds_persona_and_example():
     msgs = build_messages([{"role": "assistant", "content": "hi"}], "Give me a prompt for a picture")
     assert msgs[0]["role"] == "system" and "Vincent van Gogh" in msgs[0]["content"]
